@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kimyo olimpiadasiga tayyorgarlik</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#shaxsiy">Kimyo tayyorgarlik</a>
+  <nav aria-label="Asosiy bo‘limlar">
+    <a href="#shaxsiy">Shaxsiy tayyorgarlik</a>
+    <a href="#jamoaviy" data-auth="user">Jamoaviy tayyorgarlik</a>
+    <a href="#ustoz" data-role="teacher" hidden>Ustoz paneli</a>
+    <a href="#ota-ona" data-role="parent" hidden>Farzandim</a>
+    <a href="#profil" data-auth="user" hidden>Profil</a>
+  </nav>
+  <button type="button" id="open-auth">Kirish</button>
+</header>
+
+<main>
+
+  <!-- ===== Shaxsiy tayyorgarlik ===== -->
+  <section id="shaxsiy" class="view">
+    <h1>Shaxsiy tayyorgarlik</h1>
+    <p id="guest-note">Siz mehmonsiz. Ro‘yxatdan o‘tsangiz, ma’lumotlaringiz hisobingizga bog‘lanadi.</p>
+
+    <dl class="stats">
+      <div><dt>Yechilgan masalalar</dt><dd id="stat-problems">0</dd></div>
+      <div><dt>O‘qilgan kitoblar</dt><dd id="stat-books">0</dd></div>
+      <div><dt>O‘qilgan betlar</dt><dd id="stat-pages">0</dd></div>
+      <div><dt>Tayyorlangan kunlar</dt><dd id="stat-days">0</dd></div>
+      <div><dt>Oxirgi hisobot</dt><dd id="stat-last">Hali yo‘q</dd></div>
+    </dl>
+
+    <h2>Kunlik hisobot</h2>
+    <form id="report-form">
+      <label>Sana <input type="date" name="date" required></label>
+      <label>Yechilgan masalalar <input type="number" name="problems" min="0" value="0"></label>
+      <label>Sarflangan vaqt (daqiqa) <input type="number" name="minutes" min="0" max="1440"></label>
+
+      <fieldset>
+        <legend>O‘qilgan manbalar</legend>
+        <div id="reading-list">
+          <div class="reading-row">
+            <label>Kitob nomi <input type="text" name="book"></label>
+            <label>O‘qilgan betlar <input type="number" name="pages" min="0"></label>
+          </div>
+        </div>
+        <button type="button" id="add-reading">Yana manba qo‘shish</button>
+      </fieldset>
+
+      <label>O‘rganilgan mavzular <input type="text" name="topics"></label>
+      <label>Izoh <textarea name="note" rows="3"></textarea></label>
+      <button type="submit">Hisobotni saqlash</button>
+    </form>
+
+    <h2>Maqsadlar</h2>
+    <form id="goal-form">
+      <label>Maqsad turi
+        <select name="type">
+          <option value="problems">Masala yechish</option>
+          <option value="book">Kitobni tugatish</option>
+          <option value="pages">Bet o‘qish</option>
+          <option value="weekly_hours">Haftalik soat</option>
+        </select>
+      </label>
+      <label>Kitob nomi <input type="text" name="book"></label>
+      <label>Miqdor <input type="number" name="target" min="1" required></label>
+      <label>Muddat <input type="date" name="deadline"></label>
+      <button type="submit">Maqsad qo‘shish</button>
+    </form>
+    <ul id="goal-list"></ul>
+
+    <h2>Tahlil</h2>
+    <label>Davr
+      <select id="chart-period">
+        <option value="day">Kunlik</option>
+        <option value="week">Haftalik</option>
+        <option value="month">Oylik</option>
+      </select>
+    </label>
+    <figure><figcaption>Yechilgan masalalar</figcaption><canvas id="chart-problems"></canvas></figure>
+    <figure><figcaption>O‘qilgan betlar</figcaption><canvas id="chart-pages"></canvas></figure>
+    <figure><figcaption>Sarflangan vaqt</figcaption><canvas id="chart-time"></canvas></figure>
+  </section>
+
+  <!-- ===== Jamoaviy tayyorgarlik ===== -->
+  <section id="jamoaviy" class="view" hidden>
+    <h1>Jamoaviy tayyorgarlik</h1>
+
+    <h2>Kirilgan jamoalar</h2>
+    <ul id="team-list"><li>Hali hech bir jamoaga kirmagansiz.</li></ul>
+
+    <h2>Yangi jamoaga kirish</h2>
+    <form id="join-form">
+      <label>Jamoa raqami <input type="text" name="number" required></label>
+      <label>Qo‘shilish kodi <input type="text" name="code" autocomplete="off" required></label>
+      <button type="submit">Tekshirish</button>
+    </form>
+
+    <div data-role="teacher" hidden>
+      <h2>Jamoa qo‘shish</h2>
+      <form id="create-team-form">
+        <label>Jamoa nomi <input type="text" name="name" required></label>
+        <label>Jamoa raqami <input type="text" name="number" required></label>
+        <button type="submit">Yuborish</button>
+      </form>
+      <output id="team-created"></output>
+    </div>
+  </section>
+
+  <!-- ===== Jamoa ichki sahifasi ===== -->
+  <section id="jamoa" class="view" hidden>
+    <h1 id="team-name">Jamoa</h1>
+    <nav class="tabs" aria-label="Jamoa bo‘limlari">
+      <button type="button" data-tab="info">Umumiy ma’lumot</button>
+      <button type="button" data-tab="tasks">Kunlik vazifalar</button>
+      <button type="button" data-tab="members">O‘quvchilar</button>
+      <button type="button" data-tab="ranking">Natijalar</button>
+      <button type="button" data-tab="team-stats">Statistika</button>
+      <button type="button" data-tab="settings" data-role="teacher" hidden>Sozlamalar</button>
+    </nav>
+
+    <div class="tab-panel" id="info"><p id="team-info"></p></div>
+
+    <div class="tab-panel" id="tasks" hidden>
+      <div id="task-list"></div>
+    </div>
+
+    <div class="tab-panel" id="members" hidden><ul id="member-list"></ul></div>
+
+    <div class="tab-panel" id="ranking" hidden>
+      <p>O‘rinlar tartib bilan aniqlanadi: bajarish foizi, keyin bajarilgan vazifalar soni, keyin o‘z vaqtida bajarilganlari.</p>
+      <table>
+        <thead><tr><th>O‘rin</th><th>O‘quvchi</th><th>Foiz</th><th>Bajarilgan</th><th>O‘z vaqtida</th></tr></thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+
+    <div class="tab-panel" id="team-stats" hidden>
+      <dl class="stats">
+        <div><dt>Belgilangan</dt><dd id="team-total">0</dd></div>
+        <div><dt>Bajarilgan</dt><dd id="team-done">0</dd></div>
+        <div><dt>Bajarilmagan</dt><dd id="team-missed">0</dd></div>
+        <div><dt>Bajarish foizi</dt><dd id="team-percent">0%</dd></div>
+      </dl>
+      <canvas id="chart-team"></canvas>
+    </div>
+
+    <div class="tab-panel" id="settings" hidden>
+      <form id="team-settings-form">
+        <label>Jamoa nomi <input type="text" name="name" required></label>
+        <button type="submit">O‘zgarishni saqlash</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Ustoz paneli ===== -->
+  <section id="ustoz" class="view" hidden>
+    <h1>Ustoz paneli</h1>
+    <h2>Vazifa belgilash</h2>
+    <form id="task-form">
+      <label>Jamoa <select name="team_id" required></select></label>
+      <label>Kimga <select name="student_id"><option value="">Butun jamoaga</option></select></label>
+      <label>Olimpiada <input type="text" name="olympiad" placeholder="IChO" required></label>
+      <label>Yil <input type="number" name="year" min="1968" max="2100"></label>
+      <label>Masala raqami <input type="text" name="problem"></label>
+      <label>Muddat <input type="date" name="due" required></label>
+      <label>Qo‘shimcha izoh <textarea name="note" rows="2"></textarea></label>
+      <button type="submit">Vazifani belgilash</button>
+    </form>
+    <h2>O‘quvchilar javoblari</h2>
+    <ul id="submission-list"></ul>
+  </section>
+
+  <!-- ===== Ota-ona paneli ===== -->
+  <section id="ota-ona" class="view" hidden>
+    <h1>Farzandim tayyorgarligi</h1>
+    <dl class="stats">
+      <div><dt>Bugun</dt><dd id="child-today">0</dd></div>
+      <div><dt>Shu hafta</dt><dd id="child-week">0</dd></div>
+      <div><dt>Jami masalalar</dt><dd id="child-problems">0</dd></div>
+      <div><dt>Jami betlar</dt><dd id="child-pages">0</dd></div>
+      <div><dt>Sarflangan vaqt</dt><dd id="child-time">0</dd></div>
+    </dl>
+    <h2>Maqsadlar</h2>
+    <ul id="child-goals"></ul>
+    <h2>Jamoalar</h2>
+    <div id="child-teams"></div>
+  </section>
+
+  <!-- ===== Profil ===== -->
+  <section id="profil" class="view" hidden>
+    <h1>Profil</h1>
+    <form id="profile-form">
+      <label>Ism <input type="text" name="first_name" required></label>
+      <label>Familiya <input type="text" name="last_name" required></label>
+      <label>Sinf <input type="number" name="grade" min="1" max="11"></label>
+      <button type="submit">Profilni saqlash</button>
+    </form>
+    <h2>Ota-ona so‘rovlari</h2>
+    <ul id="parent-requests"></ul>
+    <button type="button" id="sign-out">Hisobdan chiqish</button>
+  </section>
+</main>
+
+<!-- ===== Kirish va ro‘yxatdan o‘tish ===== -->
+<dialog id="auth-dialog">
+  <h2>Kirish</h2>
+  <form id="login-form">
+    <label>Elektron pochta <input type="email" name="email" autocomplete="email" required></label>
+    <label>Parol <input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit">Kirish</button>
+  </form>
+
+  <h2>Ro‘yxatdan o‘tish</h2>
+  <form id="signup-form">
+    <label>Maqomingiz
+      <select name="role" id="role-select" required>
+        <option value="student">O‘quvchi</option>
+        <option value="teacher">Ustoz</option>
+        <option value="teacher_student">Ustoz va o‘quvchi</option>
+        <option value="parent">Ota-ona</option>
+      </select>
+    </label>
+    <label>Ism <input type="text" name="first_name" required></label>
+    <label>Familiya <input type="text" name="last_name" required></label>
+    <label data-for="student teacher_student">Sinf <input type="number" name="grade" min="1" max="11"></label>
+    <label>Elektron pochta <input type="email" name="email" autocomplete="email" required></label>
+    <label>Parol <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <label data-for="parent" hidden>Farzandingiz pochtasi <input type="email" name="child_email"></label>
+    <button type="submit">Ro‘yxatdan o‘tish</button>
+  </form>
+  <form method="dialog"><button>Yopish</button></form>
+</dialog>
+
+<!-- Vazifa kartasi: JS har bir vazifa uchun nusxa oladi -->
+<template id="task-template">
+  <article class="task">
+    <h3 class="task-title"></h3>
+    <p class="task-meta"></p>
+    <div class="task-status" role="group" aria-label="Vazifa holati">
+      <button type="button" data-status="done">Bajarildi</button>
+      <button type="button" data-status="not_done">Bajarilmadi</button>
+    </div>
+    <!-- Matn o‘zgartirilmasin -->
+    <blockquote class="task-hadith">“Rasululloh sallallohu alayhi vasallam bir bug‘doy sotuvchining oldidan o‘tib, qo‘llarini bug‘doy uyumi ichiga tiqsalar, unga ho‘llik tegdi. Shunda: <strong><em>“Ey, bug‘doy egasi, bu nimasi?”</em></strong> deb so‘radilar. Shunda u kishi: “Yo Rasululloh unga yomg‘ir tekkan edi”, dedi. Rasululloh alayhissalom: <strong><em>“Siz o‘sha joyini odamlar ko‘rishi uchun tepasiga chiqarib qo‘ymaysizmi?”</em></strong> deb tanbeh berdilar va izidan: <strong><em>“Kim aldasa, bizdan emas”,</em></strong> dedilar (Imom Muslim rivoyatlari). Manba: sammuslim.uz</blockquote>
+  </article>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
