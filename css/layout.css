@@ -1,0 +1,9 @@
+.site-header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;padding:.8rem 1rem;background:var(--card);border-bottom:3px solid var(--accent)}
+.logo{font:700 1.15rem Georgia,serif;text-decoration:none}
+.site-header nav{display:flex;flex-wrap:wrap;gap:1rem;flex:1}
+.site-header nav a{color:var(--text);text-decoration:none;padding:.3rem 0}
+.site-header nav a[aria-current]{color:var(--accent);border-bottom:2px solid}
+main{max-width:52rem;margin:0 auto;padding:1rem 1rem 3rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;align-items:end}
+fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:6px}
+.reading-row{display:grid;grid-template-columns:2fr 1fr;gap:.8rem;margin-bottom:.6rem}
