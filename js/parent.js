@@ -46,3 +46,17 @@ export async function showRequests() {
       act(p.approved ? 'Uzish' : 'Rad etish', () => db.from('parent_links').delete()));
   }));
 }
+
+const childInput = el('input');
+childInput.type = 'email';
+childInput.required = true;
+const childForm = el('form', '',
+  el('label', 'Farzandingiz pochtasi', childInput),
+  el('button', 'So‘rov yuborish'));
+childForm.onsubmit = async e => {
+  e.preventDefault();
+  await q(db.rpc('request_child', { child_email: childInput.value.trim() }));
+  childForm.reset();
+  alert('Pochta to‘g‘ri bo‘lsa, so‘rov farzandingiz profilida chiqadi.');
+};
+$('#ota-ona h1').after(childForm);
