@@ -18,3 +18,9 @@ dialog::backdrop{background:#0009}
 .task-status{display:flex;gap:.6rem}
 .task-status [data-status="done"]{background:var(--accent2)}
 .task-hadith{margin:1rem 0 0;padding-left:.9rem;border-left:4px solid var(--accent2)}
+.guide{width:100%;max-width:60rem;margin:0 auto;padding:0 1rem 2.5rem}
+.guide details{margin-bottom:.6rem;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.guide summary{font-weight:600;cursor:pointer}
+.guide li{margin:.3rem 0;padding:0;background:none;border:0}
+.guide ol,.guide ul{padding-left:1.4rem}
+.guide ul{list-style:disc}
