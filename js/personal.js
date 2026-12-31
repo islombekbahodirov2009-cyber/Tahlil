@@ -1,7 +1,41 @@
+import { db } from './config.js';
+import { state, q } from './store.js';
 import { load, add, localDate, sum, pagesOf } from './store.js';
 import { drawChart } from './charts.js';
 
 const $ = s => document.querySelector(s);
+
+function delButton(key, id) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'del'; b.textContent = 'O‘chirish';
+  b.onclick = async () => {
+    if (!confirm('Rostdan ham o‘chirilsinmi?')) return;
+    if (state.user) {
+      await q(db.from(key === 'reports' ? 'daily_reports' : 'goals').delete().eq('id', id));
+    } else {
+      localStorage.setItem(key, JSON.stringify((await load(key)).filter(x => x.id !== id)));
+    }
+    await render();
+  };
+  return b;
+}
+
+function renderReports(reports) {
+  let box = $('#report-list');
+  if (!box) {
+    box = document.createElement('ul');
+    box.id = 'report-list';
+    const title = document.createElement('h2');
+    title.textContent = 'So‘nggi hisobotlar';
+    $('#report-form').after(title, box);
+  }
+  box.replaceChildren(...[...reports].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10).map(r => {
+    const li = document.createElement('li');
+    li.textContent = `${r.date}: ${r.problems} masala, ${pagesOf(r)} bet, ${r.minutes} daqiqa `;
+    li.append(delButton('reports', r.id));
+    return li;
+  }));
+}
 
 function progress(goal, reports) {
   if (goal.type === 'weekly_hours') {
@@ -34,9 +68,11 @@ export async function render() {
     li.textContent = `${g.book ? g.book + ': ' : ''}${Math.round(done * 10) / 10} / ${g.target} ${names[g.type]}${g.deadline ? ', muddat ' + g.deadline : ''}`;
     const bar = document.createElement('progress');
     bar.max = g.target; bar.value = Math.min(done, g.target);
-    li.append(bar);
+    li.append(bar, delButton('goals', g.id));
     return li;
   }));
+
+  renderReports(reports);
 
   const period = $('#chart-period').value;
   drawChart($('#chart-problems'), reports, period, r => r.problems);

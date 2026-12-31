@@ -19,10 +19,16 @@ export async function showChild() {
     el('p', `${r.date}: ${r.problems} masala. ${r.readings.map(x => `${x.book} (${x.pages} bet)`).join(', ')}`));
   const members = await q(db.from('team_members')
     .select('teams(id,name, teacher:profiles!teacher_id(first_name,last_name))').eq('student_id', id));
+  const tasks = await q(db.from('tasks').select('*').order('due'));
+  const subs = await q(db.from('task_submissions').select('*').eq('student_id', id));
   const teams = [];
   for (const { teams: t } of members) {
     const r = (await q(db.rpc('team_ranking', { t: t.id }))).find(x => x.student_id === id);
     teams.push(el('p', `${t.name}, ustoz ${fullName(t.teacher)}: ${r.done}/${r.assigned} vazifa, ${r.place}-o‘rin`));
+    teams.push(el('ul', '', ...tasks.filter(k => k.team_id === t.id && (!k.student_id || k.student_id === id)).map(k => {
+      const x = subs.find(y => y.task_id === k.id);
+      return el('li', `${k.olympiad} ${k.year ?? ''} ${k.problem ?? ''}-masala, muddat ${k.due}: ${x ? (x.done ? 'bajarildi' : 'bajarilmadi') : 'javob yo‘q'}`);
+    })));
   }
   $('#child-teams').replaceChildren(...teams, el('h3', 'Oxirgi hisobotlar'), ...recent);
 }
