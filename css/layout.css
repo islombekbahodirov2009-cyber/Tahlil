@@ -1,9 +1,12 @@
-.site-header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;padding:.8rem 1rem;background:var(--card);border-bottom:3px solid var(--accent)}
-.logo{font:700 1.15rem Georgia,serif;text-decoration:none}
-.site-header nav{display:flex;flex-wrap:wrap;gap:1rem;flex:1}
-.site-header nav a{color:var(--text);text-decoration:none;padding:.3rem 0}
-.site-header nav a[aria-current]{color:var(--accent);border-bottom:2px solid}
-main{max-width:52rem;margin:0 auto;padding:1rem 1rem 3rem}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;align-items:end}
-fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:6px}
+.site-header{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;align-items:center;padding:.8rem max(1rem,calc((100% - 60rem)/2));background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.logo{font-weight:800;font-size:1.2rem;text-decoration:none;color:var(--text)}
+.logo::before{content:"";display:inline-block;width:1.1em;height:1.2em;margin-right:.5em;vertical-align:-.25em;background:linear-gradient(135deg,var(--accent),var(--accent2));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.site-header nav{display:flex;flex-wrap:wrap;gap:.3rem;flex:1}
+.site-header nav a{padding:.4rem .8rem;border-radius:99px;color:var(--muted);font-weight:600;text-decoration:none}
+.site-header nav a[aria-current]{background:var(--accent);color:var(--on-accent)}
+main{flex:1;width:100%;max-width:60rem;margin:0 auto;padding:1rem 1rem 3rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.9rem;align-items:end;padding:1.1rem;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+fieldset{grid-column:1/-1;border:1px dashed var(--line);border-radius:12px}
 .reading-row{display:grid;grid-template-columns:2fr 1fr;gap:.8rem;margin-bottom:.6rem}
+.site-footer{padding:1.5rem 1rem;text-align:center;color:var(--muted);background:var(--card);border-top:1px solid var(--line)}
+@media (max-width:40rem){.logo,.site-header nav{width:100%;flex:auto}}
