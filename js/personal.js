@@ -64,6 +64,27 @@ export function progress(goal, all) {
   return sum(reports.flatMap(r => r.readings).filter(x => x.book.toLowerCase() === name), x => x.pages);
 }
 
+function renderWorkCharts(reports, period) {
+  let box = $('#work-charts');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'work-charts';
+    $('#chart-time').closest('figure').after(box);
+  }
+  box.replaceChildren();
+  for (const kind of extraKinds) {
+    const amount = r => sum((r.items || []).filter(x => x.kind === kind), x => x.amount);
+    if (!reports.some(r => amount(r) > 0)) continue;
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    const canvas = document.createElement('canvas');
+    caption.textContent = `${KINDS[kind][0]} (${KINDS[kind][1]})`;
+    figure.append(caption, canvas);
+    box.append(figure);
+    drawChart(canvas, reports, period, amount);
+  }
+}
+
 export async function render() {
   const all = await load('reports');
   const only = $('#filter-subject').value;
@@ -93,6 +114,7 @@ export async function render() {
   drawChart($('#chart-problems'), reports, period, r => r.problems);
   drawChart($('#chart-pages'), reports, period, pagesOf);
   drawChart($('#chart-time'), reports, period, r => r.minutes);
+  renderWorkCharts(reports, period);
 }
 
 export function initPersonal() {
