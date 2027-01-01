@@ -48,7 +48,7 @@ function renderReports(reports) {
   }));
 }
 
-function progress(goal, all) {
+export function progress(goal, all) {
   const reports = goal.subject ? all.filter(r => (r.subject || 'Kimyo') === goal.subject) : all;
   if (goal.type === 'weekly_hours') {
     const d = new Date();
