@@ -24,3 +24,11 @@ dialog::backdrop{background:#0009}
 .guide li{margin:.3rem 0;padding:0;background:none;border:0}
 .guide ol,.guide ul{padding-left:1.4rem}
 .guide ul{list-style:disc}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem;margin-top:1rem}
+#work-charts{display:contents}
+.charts figure{margin:0;border-top:4px solid var(--chart,var(--accent))}
+.charts figcaption{font-weight:800}
+.chart-total{margin:.2rem 0 .8rem;color:var(--muted);font-size:.85rem}
+.chart-total strong{margin-right:.3rem;color:var(--text);font-size:1.8rem}
+.charts canvas{height:210px}
