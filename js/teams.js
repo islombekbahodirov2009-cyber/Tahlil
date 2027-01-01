@@ -1,8 +1,9 @@
 import { db } from './config.js';
 import { state, q, $, $$, el, fullName } from './store.js';
+import { SUBJECTS, KINDS } from './personal.js';
 let team;
 const mine = () => q(db.from('teams').select('*, teacher:profiles!teacher_id(first_name,last_name)'));
-const title = k => [k.olympiad, k.year, k.problem && k.problem + '-masala'].filter(Boolean).join(', ');
+const title = k => `${k.subject}: ${k.title}`;
 
 export async function showTeams() {
   const teams = await mine();
@@ -31,8 +32,14 @@ export async function showTeam() {
     const card = $('#task-template').content.cloneNode(true);
     card.querySelector('.task-title').textContent = title(k);
     const s = subs.find(x => x.task_id === k.id);
-    card.querySelector('.task-meta').textContent = `Muddat: ${k.due}. ${k.note || ''} ` +
+    card.querySelector('.task-meta').textContent = `${KINDS[k.kind][0]}${k.amount ? ', ' + k.amount + ' ' + k.unit : ''}. Muddat: ${k.due}. ${k.note || ''} ` +
       (s ? `Javobingiz: ${s.done ? 'bajarildi' : 'bajarilmadi'}` : '');
+    if (k.source) {
+      const link = /^https?:\/\//.test(k.source);
+      const src = el(link ? 'a' : 'span', link ? 'Manbani ochish' : `Manba: ${k.source}`);
+      if (link) { src.href = k.source; src.target = '_blank'; src.rel = 'noopener'; }
+      card.querySelector('.task-meta').after(el('p', '', src));
+    }
     card.querySelectorAll('[data-status]').forEach(b => {
       b.disabled = own;
       b.onclick = async () => {
@@ -66,7 +73,7 @@ export async function showTeacher() {
   if (teams.some(t => t.id === old)) select.value = old;
   await fillStudents();
   const subs = teams.length ? await q(db.from('task_submissions')
-    .select('done, submitted_at, profiles(first_name,last_name), tasks!inner(olympiad,year,problem,team_id)')
+    .select('done, submitted_at, profiles(first_name,last_name), tasks!inner(subject,title,team_id)')
     .in('tasks.team_id', teams.map(t => t.id)).order('submitted_at', { ascending: false })) : [];
   $('#submission-list').replaceChildren(...subs.map(s => el('li',
     `${fullName(s.profiles)}: ${title(s.tasks)}, ${s.done ? 'bajarildi' : 'bajarilmadi'} (${new Date(s.submitted_at).toLocaleString('uz')})`)));
@@ -81,6 +88,9 @@ async function fillStudents() {
 }
 
 export function initTeams() {
+  const task = $('#task-form').elements;
+  task.subject.replaceChildren(...SUBJECTS.map(s => new Option(s)));
+  task.kind.replaceChildren(...Object.entries(KINDS).map(([v, [t]]) => new Option(t, v)));
   $('#create-team-form').onsubmit = async e => {
     e.preventDefault();
     const f = e.target.elements;
@@ -99,7 +109,7 @@ export function initTeams() {
   $('#task-form').onsubmit = async e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
-    await q(db.from('tasks').insert({ ...d, student_id: d.student_id || null, year: d.year || null }));
+    await q(db.from('tasks').insert({ ...d, student_id: d.student_id || null, amount: d.amount || null, unit: d.unit.trim() || KINDS[d.kind][1] }));
     e.target.reset(); await showTeacher(); alert('Vazifa belgilandi.');
   };
   $('#team-settings-form').onsubmit = async e => {
