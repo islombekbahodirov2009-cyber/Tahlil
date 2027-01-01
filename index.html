@@ -30,17 +30,20 @@
     <p id="guest-note">Siz mehmonsiz. Ro‘yxatdan o‘tsangiz, ma’lumotlaringiz hisobingizga bog‘lanadi.</p>
 
     <dl class="stats">
-      <div><dt>Yechilgan masalalar</dt><dd id="stat-problems">0</dd></div>
+      <div><dt>Masala va mashqlar</dt><dd id="stat-problems">0</dd></div>
       <div><dt>O‘qilgan kitoblar</dt><dd id="stat-books">0</dd></div>
       <div><dt>O‘qilgan betlar</dt><dd id="stat-pages">0</dd></div>
       <div><dt>Tayyorlangan kunlar</dt><dd id="stat-days">0</dd></div>
       <div><dt>Oxirgi hisobot</dt><dd id="stat-last">Hali yo‘q</dd></div>
     </dl>
 
+    <label>Fan bo‘yicha ko‘rish <select id="filter-subject"></select></label>
+
     <h2>Kunlik hisobot</h2>
     <form id="report-form">
       <label>Sana <input type="date" name="date" required></label>
-      <label>Yechilgan masalalar <input type="number" name="problems" min="0" value="0"></label>
+      <label>Fan <select name="subject" required></select></label>
+      <label>Masala va mashqlar soni <input type="number" name="problems" min="0" value="0"></label>
       <label>Sarflangan vaqt (daqiqa) <input type="number" name="minutes" min="0" max="1440"></label>
 
       <fieldset>
@@ -54,6 +57,17 @@
         <button type="button" id="add-reading">Yana manba qo‘shish</button>
       </fieldset>
 
+      <fieldset>
+        <legend>Boshqa ishlar</legend>
+        <div id="work-list">
+          <div class="reading-row work-row">
+            <label>Ish turi <select name="kind"></select></label>
+            <label>Miqdor <input type="number" name="amount" min="1"></label>
+          </div>
+        </div>
+        <button type="button" id="add-work">Yana ish qo‘shish</button>
+      </fieldset>
+
       <label>O‘rganilgan mavzular <input type="text" name="topics"></label>
       <label>Izoh <textarea name="note" rows="3"></textarea></label>
       <button type="submit">Hisobotni saqlash</button>
@@ -61,14 +75,17 @@
 
     <h2>Maqsadlar</h2>
     <form id="goal-form">
+      <label>Fan <select name="subject"></select></label>
       <label>Maqsad turi
         <select name="type">
           <option value="problems">Masala yechish</option>
           <option value="book">Kitobni tugatish</option>
           <option value="pages">Bet o‘qish</option>
           <option value="weekly_hours">Haftalik soat</option>
+          <option value="work">Boshqa ish turi</option>
         </select>
       </label>
+      <label>Ish turi (boshqa ish uchun) <select name="kind"></select></label>
       <label>Kitob nomi <input type="text" name="book"></label>
       <label>Miqdor <input type="number" name="target" min="1" required></label>
       <label>Muddat <input type="date" name="deadline"></label>
@@ -84,7 +101,7 @@
         <option value="month">Oylik</option>
       </select>
     </label>
-    <figure><figcaption>Yechilgan masalalar</figcaption><canvas id="chart-problems"></canvas></figure>
+    <figure><figcaption>Masala va mashqlar</figcaption><canvas id="chart-problems"></canvas></figure>
     <figure><figcaption>O‘qilgan betlar</figcaption><canvas id="chart-pages"></canvas></figure>
     <figure><figcaption>Sarflangan vaqt</figcaption><canvas id="chart-time"></canvas></figure>
   </section>
@@ -167,11 +184,14 @@
     <form id="task-form">
       <label>Jamoa <select name="team_id" required></select></label>
       <label>Kimga <select name="student_id"><option value="">Butun jamoaga</option></select></label>
-      <label>Olimpiada <input type="text" name="olympiad" placeholder="IChO" required></label>
-      <label>Yil <input type="number" name="year" min="1968" max="2100"></label>
-      <label>Masala raqami <input type="text" name="problem"></label>
+      <label>Fan <select name="subject" required></select></label>
+      <label>Vazifa turi <select name="kind" required></select></label>
+      <label>Sarlavha <input type="text" name="title" required></label>
+      <label>Miqdor <input type="number" name="amount" min="1"></label>
+      <label>O‘lchov birligi <input type="text" name="unit" placeholder="bo‘sh qolsa, turga qarab"></label>
+      <label>Manba yoki havola <input type="text" name="source"></label>
       <label>Muddat <input type="date" name="due" required></label>
-      <label>Qo‘shimcha izoh <textarea name="note" rows="2"></textarea></label>
+      <label>Topshiriq matni <textarea name="note" rows="3"></textarea></label>
       <button type="submit">Vazifani belgilash</button>
     </form>
     <h2>O‘quvchilar javoblari</h2>
@@ -226,7 +246,7 @@
   <details>
     <summary>Kunlik hisobot</summary>
     <ol>
-      <li><b>Shaxsiy tayyorgarlik</b> bo‘limida sana, masalalar soni va sarflangan vaqtni (daqiqada) kiriting.</li>
+      <li><b>Shaxsiy tayyorgarlik</b> bo‘limida sana, fan, masalalar soni va sarflangan vaqtni (daqiqada) kiriting. Test, yozma ish, yodlash kabilarni <b>Boshqa ishlar</b>ga yozing.</li>
       <li>Kitob nomi va o‘qilgan betlarni yozing. Bir nechta kitob bo‘lsa, <b>Yana manba qo‘shish</b> tugmasini bosing.</li>
       <li><b>Hisobotni saqlash</b> tugmasini bosing.</li>
     </ol>
@@ -235,7 +255,7 @@
 
   <details>
     <summary>Maqsadlar</summary>
-    <p>Maqsad turini va miqdorini tanlang, kerak bo‘lsa muddat qo‘ying.</p>
+    <p>Fan, maqsad turi va miqdorini tanlang, kerak bo‘lsa muddat qo‘ying.</p>
     <ul>
       <li><b>Masala yechish</b> va <b>Bet o‘qish</b>: maqsad qo‘yilgan kundan boshlab hisoblanadi.</li>
       <li><b>Kitobni tugatish</b>: miqdorga kitobning bet sonini yozing. Kitob nomi hisobotdagi nom bilan bir xil bo‘lsin.</li>
@@ -260,7 +280,7 @@
     <ol>
       <li><b>Jamoaviy tayyorgarlik</b> bo‘limida jamoa nomi va raqamini kiritib, jamoa yarating.</li>
       <li>Qo‘shilish kodini o‘quvchilarga bering. U jamoaning <b>Umumiy ma’lumot</b> bo‘limida ham turadi.</li>
-      <li><b>Ustoz paneli</b>da jamoani, o‘quvchini (yoki butun jamoani), masala va muddatni tanlab, vazifa bering.</li>
+      <li><b>Ustoz paneli</b>da jamoani, o‘quvchini (yoki butun jamoani), fan, vazifa turi, sarlavha va muddatni kiritib, vazifa bering.</li>
       <li>O‘quvchilar javoblarini shu panelning pastida kuzating.</li>
     </ol>
   </details>
